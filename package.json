@@ -10,6 +10,8 @@
     "start": "tsx src/server.ts",
     "check": "tsc --noEmit",
     "test": "vitest run",
+    "test:unit": "vitest run tests/security.spec.ts",
+    "test:mcp": "vitest run tests/mcp.integration.spec.ts tests/mcp-tool-scenarios.spec.ts",
     "test:all": "npm run check && npm test"
   },
   "dependencies": {

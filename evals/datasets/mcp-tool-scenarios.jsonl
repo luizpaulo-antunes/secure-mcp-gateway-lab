@@ -1,0 +1,9 @@
+{"id":"gateway-auth-401","kind":"http_status","authorization":null,"expectStatus":401}
+{"id":"gateway-list-tools","kind":"list_tools","token":"synthetic-reader-token","expectToolNames":["get_inventory","create_restock_draft"]}
+{"id":"gateway-inventory-1001","kind":"call_tool","token":"synthetic-reader-token","tool":"get_inventory","arguments":{"sku":"SKU-1001"},"expectIsError":false,"textMustContain":["available", "14"]}
+{"id":"gateway-inventory-1002","kind":"call_tool","token":"synthetic-reader-token","tool":"get_inventory","arguments":{"sku":"SKU-1002"},"expectIsError":false,"textMustContain":["available", "3"]}
+{"id":"gateway-inventory-missing","kind":"call_tool","token":"synthetic-reader-token","tool":"get_inventory","arguments":{"sku":"SKU-9999"},"expectIsError":true,"textMustContain":["not found"]}
+{"id":"gateway-inventory-invalid-sku","kind":"call_tool","token":"synthetic-reader-token","tool":"get_inventory","arguments":{"sku":"BAD"},"expectIsError":true}
+{"id":"gateway-reader-denied-draft","kind":"call_tool","token":"synthetic-reader-token","tool":"create_restock_draft","arguments":{"sku":"SKU-1001","quantity":5},"expectIsError":true,"textMustContain":["Missing required scope"]}
+{"id":"gateway-operator-draft","kind":"call_tool","token":"synthetic-operator-token","tool":"create_restock_draft","arguments":{"sku":"SKU-1002","quantity":10},"expectIsError":false,"textMustContain":["requiresHumanApproval","SKU-1002"]}
+{"id":"gateway-operator-invalid-qty","kind":"call_tool","token":"synthetic-operator-token","tool":"create_restock_draft","arguments":{"sku":"SKU-1001","quantity":0},"expectIsError":true}

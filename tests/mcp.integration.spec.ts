@@ -1,18 +1,11 @@
-import type { AddressInfo } from 'node:net';
-
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { createApp } from '../src/app.js';
-import { TokenAuthorizer } from '../src/security/auth.js';
-
-const servers: Array<ReturnType<ReturnType<typeof createApp>['listen']>> = [];
+import { startGateway, stopAllGateways } from './helpers/gateway-harness.js';
 
 afterEach(async () => {
-  await Promise.all(servers.splice(0).map((server) => new Promise<void>((resolve, reject) => {
-    server.close((error) => error ? reject(error) : resolve());
-  })));
+  await stopAllGateways();
 });
 
 describe('MCP gateway integration', () => {
@@ -45,17 +38,3 @@ describe('MCP gateway integration', () => {
     await client.close();
   });
 });
-
-async function startGateway(): Promise<string> {
-  const app = createApp({
-    authorizer: new TokenAuthorizer([
-      { token: 'synthetic-reader-token', subject: 'reader', scopes: ['inventory:read'] }
-    ]),
-    auditSink: () => undefined
-  });
-  const server = app.listen(0, '127.0.0.1');
-  servers.push(server);
-  await new Promise<void>((resolve) => server.once('listening', resolve));
-  const address = server.address() as AddressInfo;
-  return `http://127.0.0.1:${address.port}/mcp`;
-}
