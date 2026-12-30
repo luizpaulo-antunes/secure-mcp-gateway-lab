@@ -66,16 +66,18 @@ Host validation → Bearer auth → Rate limit → MCP transport
 
 | Test layer | What it proves |
 | --- | --- |
-| Unit tests | Token authorization does not expose the token; sensitive fields are redacted before audit persistence; the rate limiter is available to middleware. |
-| MCP integration tests | An unauthenticated MCP initialization receives `401`; an authenticated read-only client can use `get_inventory` but cannot use `create_restock_draft`. |
+| Unit tests (`npm run test:unit`) | Token authorization does not expose the token; sensitive fields are redacted; rate limiting returns `429` when the window is exhausted. |
+| MCP integration tests | An unauthenticated MCP initialization receives `401`; a read-only client can use `get_inventory` but cannot use `create_restock_draft`. |
+| JSONL scenarios (`npm run test:mcp`) | `evals/datasets/mcp-tool-scenarios.jsonl` drives HTTP + MCP calls (inventory, validation errors, operator drafts). |
 
-The integration suite starts the actual local HTTP gateway and connects through the MCP client SDK. This tests the security boundary across transport, authentication, authorization, and tool invocation rather than testing isolated functions only.
+The integration suite starts the actual local HTTP gateway and connects through the MCP client SDK. Shared harness: `tests/helpers/gateway-harness.ts`. QA catalog: [`docs/qa-scenarios.md`](docs/qa-scenarios.md).
 
 ## Run the test suite
 
 ```bash
 npm install
 npm run test:all
+npm run test:mcp    # integration + JSONL matrix
 ```
 
 To run the local gateway:
